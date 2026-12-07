@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INTEGRA — Segurança Operacional Conectada</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/png" href="./imagens/svg-viewer-png-output.png.jpeg">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login">
+  <div class="login-box">
+    <div class="brand">
+      <svg width="38" height="38" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 9H24L16 24Z" fill="none" stroke="#0b6f8f" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="9" r="4" fill="#0b6f8f"/><circle cx="24" cy="9" r="4" fill="#102a33"/><circle cx="16" cy="24" r="4" fill="#2aa38f"/></svg>
+      <div><b>INTEGRA</b><small>Segurança Operacional Conectada</small></div>
+    </div>
+    <h1>Entrar</h1>
+    <p>Escolha o perfil de acesso. A autenticação é simulada nesta demonstração.</p>
+    <label class="field"><span>E-mail</span><input type="text" value="supervisor.sst@integra.demo" aria-label="E-mail"></label>
+    <label class="field"><span>Senha</span><input type="password" value="demonstracao" aria-label="Senha"></label>
+    <button class="btn block" id="btn-login">Entrar como Supervisor de SST</button>
+    <button class="btn ghost block" id="btn-login-p">Entrar como Portaria (Controle de Acesso)</button>
+    <p class="login-note">Ambiente de demonstração com dados fictícios.</p>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" hidden>
+  <aside class="side">
+    <a class="brand" href="#view-dash" data-go="dash" aria-label="INTEGRA — Ir para o painel principal" style="text-decoration:none;cursor:pointer">
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 9H24L16 24Z" fill="none" stroke="#6fc3dc" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="9" r="4" fill="#6fc3dc"/><circle cx="24" cy="9" r="4" fill="#fff"/><circle cx="16" cy="24" r="4" fill="#3fc2a9"/></svg>
+      <div><b style="font:700 21px/1 var(--font-display);letter-spacing:.06em">INTEGRA</b><small>Segurança Operacional Conectada</small></div>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <a data-view="dash" aria-current="page" href="#view-dash">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        Painel
+      </a>
+      <a data-view="verify" href="#view-verify">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+        Verificação de Segurança
+      </a>
+      <a data-view="requests" href="#view-requests">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg>
+        Pendências
+        <span class="pill" id="nav-count" aria-live="polite" aria-label="Solicitações abertas" hidden>0</span>
+      </a>
+      <a data-view="history" href="#view-history">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Histórico
+      </a>
+    </nav>
+    <div class="side-bottom">
+      <div class="side-actions"><button class="linkbtn" id="btn-to-portaria">Abrir modo Portaria</button><button class="linkbtn" id="btn-logout-sst">Sair</button></div>
+      <div class="who"><div class="av">SS</div><div><b>Supervisor de SST</b>Terminal portuário (demo)</div></div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- Painel -->
+    <section id="view-dash">
+      <div class="page-head">
+        <div><h1>Painel de segurança operacional</h1><p id="today-label"></p></div>
+        <a class="btn" data-go="verify" href="#view-verify">Nova verificação</a>
+      </div>
+      <div class="panel stats" id="stats"></div>
+      <section class="panel guide" aria-labelledby="guide-title">
+        <div class="panel-h"><h2 id="guide-title">Orientações de segurança</h2><div class="guide-controls"><button type="button" class="btn ghost" id="guide-prev" aria-label="Orientação anterior">‹</button><button type="button" class="btn ghost" id="guide-next" aria-label="Próxima orientação">›</button></div></div>
+        <div id="guide-slide" class="guide-slide" aria-live="polite"></div>
+        <div id="guide-gallery" class="guide-gallery" aria-label="Galeria de orientações"></div>
+      </section>
+      <div class="cols">
+        <div class="panel">
+          <div class="panel-h"><h2>Documentos que exigem atenção</h2></div>
+          <ul class="list" id="attention"></ul>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h2>Últimas verificações</h2><a class="btn ghost" data-go="history" style="padding:6px 12px" href="#view-history">Ver histórico</a></div>
+          <ul class="list" id="recent"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verificação -->
+    <section id="view-verify" hidden>
+      <div class="page-head">
+        <div><h1>Verificação de Segurança</h1><p>Escolha o trabalhador e a atividade. O INTEGRA confere cada requisito antes da execução.</p></div>
+      </div>
+      <div class="vgrid">
+        <div class="panel"><div class="panel-b">
+          <div class="step"><h3><span class="n">1</span>Trabalhador</h3><div id="workers"></div></div>
+          <div class="step"><h3><span class="n">2</span>Atividade e frente de serviço</h3><div id="acts"></div><div id="req-prev"></div></div>
+          <button class="btn block" id="btn-verify" disabled>Verificar requisitos</button>
+        </div></div>
+        <div id="result"></div>
+      </div>
+    </section>
+
+    <!-- Pendências -->
+    <section id="view-requests" hidden>
+      <div class="page-head">
+        <div><h1>Pendências e solicitações</h1><p>Acompanhe o que precisa ser regularizado antes de liberar cada atividade.</p></div>
+        <button class="btn ghost" id="btn-clear-req">Limpar solicitações</button>
+      </div>
+      <div class="panel"><div class="tbl-wrap" id="reqs"></div></div>
+    </section>
+
+    <!-- Histórico -->
+    <section id="view-history" hidden>
+      <div class="page-head">
+        <div><h1>Histórico de verificações</h1><p>Registros desta sessão de demonstração.</p></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="btn-seed">Restaurar histórico de exemplo</button><button class="btn ghost" id="btn-clear">Limpar histórico</button></div>
+      </div>
+      <div class="panel"><div class="tbl-wrap" id="hist"></div></div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ PORTARIA ============ -->
+<div id="portaria" hidden>
+  <header class="ptop">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 9H24L16 24Z" fill="none" stroke="#6fc3dc" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="9" r="4" fill="#6fc3dc"/><circle cx="24" cy="9" r="4" fill="#fff"/><circle cx="16" cy="24" r="4" fill="#3fc2a9"/></svg>
+      <div><b style="font:700 21px/1 var(--font-display);letter-spacing:.06em">INTEGRA</b><small>Portaria — Controle de Acesso</small></div>
+    </div>
+    <div class="ptop-mid" id="p-clock"></div>
+    <div class="ptop-right">
+      <div class="op"><span class="av">PO</span><div><b>Operador Portaria 01</b><small>Perfil simulado: Portaria</small></div></div>
+      <button class="ptb" id="btn-to-sst">Modo SST</button>
+      <button class="ptb" id="btn-logout-p">Sair</button>
+    </div>
+  </header>
+
+  <main class="pmain">
+    <section id="p-home">
+      <div class="phead">
+        <h1>Controle de Acesso</h1>
+        <p>Confirme se o trabalhador está apto para a área e a atividade antes de liberar a entrada.</p>
+      </div>
+      <div class="pgrid">
+        <div class="panel pform">
+          <div class="pstep">
+            <h2><span class="n">1</span>Trabalhador</h2>
+            <label class="psearch">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+              <span class="sr">Buscar por nome ou matrícula</span>
+              <input id="p-search" type="search" placeholder="Buscar por nome ou matrícula" autocomplete="off">
+            </label>
+            <div class="psel" id="p-sel"></div>
+            <div class="plist" id="p-workers"></div>
+          </div>
+          <div class="pstep"><h2><span class="n">2</span>Área de destino</h2><div class="pchoices" id="p-areas"></div></div>
+          <div class="pstep"><h2><span class="n">3</span>Atividade</h2><div class="pchoices" id="p-acts"></div></div>
+          <button class="pcta" id="p-verify" disabled>Verificar requisitos</button>
+          <p class="phint" id="p-hint"></p>
+        </div>
+        <aside class="pside">
+          <div class="panel pstats" id="p-stats"></div>
+          <div class="panel">
+            <div class="panel-h"><h2>Verificações recentes</h2><button class="btn ghost mini" id="p-open-hist" style="min-height:40px">Ver todas</button></div>
+            <ul class="list" id="p-recent"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="p-result" aria-live="polite" hidden></section>
+
+    <section id="p-history" hidden>
+      <div class="phead" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+        <div><h1>Histórico de verificações</h1><p style="margin-bottom:0">Consultas registradas neste navegador.</p></div>
+        <button class="pbtn" id="p-back">Voltar</button>
+      </div>
+      <div class="panel" style="margin-top:20px"><div class="tbl-wrap" id="p-hist-tbl"></div></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-back" id="pd" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pd-title">
+    <h2 id="pd-title">Detalhe da verificação</h2>
+    <div id="pd-body" style="margin-top:12px"></div>
+    <div class="m-actions"><button class="btn" id="pd-close" style="min-height:46px">Fechar</button></div>
+  </div>
+</div>
+
+<!-- Janela de confirmação -->
+<div class="modal-back" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title" aria-describedby="m-lead">
+    <h2 id="m-title"></h2>
+    <p class="lead" id="m-lead">Confirme os dados. O gestor acompanha a solicitação na área de Pendências.</p>
+    <dl class="m-dl" id="m-dl"></dl>
+    <label class="field"><span>Prioridade</span><select id="m-prio"><option>Alta</option><option>Normal</option></select></label>
+    <label class="field"><span>Observação (opcional)</span><input type="text" id="m-note" maxlength="120" placeholder="Ex.: agendar atendimento ainda esta semana"></label>
+    <div class="m-actions"><button class="btn ghost" id="m-cancel">Cancelar</button><button class="btn" id="m-ok">Confirmar solicitação</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

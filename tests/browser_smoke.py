@@ -1,0 +1,13 @@
+"""Run against an isolated, seeded server; mutates the demo database."""
+import os
+from datetime import date,timedelta
+from playwright.sync_api import sync_playwright
+base=os.getenv('INTEGRA_TEST_URL','http://127.0.0.1:8765')
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None,headless=True,args=['--no-sandbox'])
+    def login(email):
+        page=browser.new_page(viewport={'width':1440,'height':900});page.goto(base);page.get_by_label('E-mail').fill(email+'@integra.test');page.get_by_label('Senha').fill('Integra-local-2026!');page.get_by_role('button',name='Entrar',exact=True).click();assert '/app/' in page.url;return page
+    w=login('marina');w.screenshot(path='/tmp/integra-worker.png');assert w.goto(base+'/app/workers').status==403;w.goto(base+'/app/requests');w.get_by_label('Tipo de solicitação').select_option(label='Exame ocupacional');w.get_by_label('Documento ou requisito').select_option(label='ASO — Atestado de Saúde Ocupacional');w.get_by_label('Observações (não inclua informações clínicas)').fill('Teste E2E de solicitação');w.get_by_role('button',name='Enviar solicitação').click();assert 'Solicitação registrada com sucesso' in w.locator('body').inner_text();w.screenshot(path='/tmp/integra-requests.png');
+    s=login('sst');s.goto(base+'/app/requests');assert 'Teste E2E de solicitação' in s.locator('body').inner_text();s.get_by_label('Novo status').select_option(label='Em análise');s.get_by_role('button',name='Atualizar',exact=True).click();s.get_by_label('Novo status').select_option(label='Aprovada');s.get_by_role('button',name='Atualizar',exact=True).click();s.get_by_text('Agendar / reagendar').click();s.get_by_label('Data e horário').fill((date.today()+timedelta(days=3)).isoformat()+'T10:00');s.get_by_label('Local',exact=True).fill('Clínica teste');s.get_by_label('Responsável').fill('Equipe SST');s.get_by_role('button',name='Salvar agendamento').click();assert 'Clínica teste' in s.locator('body').inner_text();w.goto(base+'/app/schedule');assert 'Clínica teste' in w.locator('body').inner_text();
+    po=login('portaria');po.get_by_label('Trabalhador / matrícula').select_option(label='Marina Souza · MAT-20431 · Vidraça Norte (fictícia)');po.get_by_label('Atividade / área / unidade').select_option(label='Substituição de peles de vidro · Torre B — Fachada norte · Terminal A (fictício)');po.get_by_role('button',name='Verificar requisitos').click();assert 'NÃO APTO' in po.locator('body').inner_text();po.screenshot(path='/tmp/integra-portaria.png');assert po.goto(base+'/app/documents').status==403
+    browser.close();print('PASS: login dos 3 perfis, solicitação, análise, aprovação, agendamento, consulta do trabalhador, Portaria e bloqueios.')

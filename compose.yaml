@@ -1,0 +1,12 @@
+services:
+  integra:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      INTEGRA_DB: /app/data/integra.sqlite3
+      INTEGRA_HTTPS: "0"
+    volumes:
+      - integra_data:/app/data
+volumes:
+  integra_data:
